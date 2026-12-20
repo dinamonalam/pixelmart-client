@@ -10,12 +10,12 @@ import {
   Monitor,
   MoreHorizontal,
   Presentation,
-  Search,
   ShieldCheck,
   Sparkles,
   Users,
   Zap,
 } from "lucide-react";
+import { ProductSearchBar } from "@/components/shared/product-search-bar";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -86,27 +86,13 @@ export default function HomePage() {
               Premium digital assets for creators, designers and dreamers.
             </p>
 
-            {/* Pill Search Form (wired to backend query params in Phase 5) */}
-            <form
-              action="/explore"
-              method="GET"
-              className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-xl shadow-emerald-950/25"
-            >
-              <Search className="h-4 w-4 shrink-0 text-ink-400" />
-              <input
-                type="text"
-                name="search"
+            {/* Reusable Hero Search Bar — redirects to /explore?search=... */}
+            <div className="mt-7 max-w-xl">
+              <ProductSearchBar
+                redirectOnSubmit
                 placeholder="Search for templates, UI kits, code..."
-                className="h-10 w-full bg-transparent text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
               />
-              <Button
-                type="submit"
-                variant="primary"
-                className="h-10 rounded-full px-6 text-sm font-semibold"
-              >
-                Search
-              </Button>
-            </form>
+            </div>
 
             {/* Popular Quick Tags */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
