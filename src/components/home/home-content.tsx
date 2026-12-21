@@ -26,6 +26,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { AiRecommender } from "@/components/shared/ai-recommender";
 import { MotionSection } from "@/components/shared/motion-section";
 import { ProductCard } from "@/components/shared/product-card";
 import { ProductSearchBar } from "@/components/shared/product-search-bar";
@@ -695,6 +696,11 @@ export function HomeContent() {
             </p>
           )}
         </div>
+      </MotionSection>
+
+      {/* AI PRODUCT RECOMMENDATION SECTION */}
+      <MotionSection className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <AiRecommender />
       </MotionSection>
 
       {/* 10. COMPACT FAQ */}
