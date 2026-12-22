@@ -16,18 +16,19 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { toast } from "sonner";
+import {
+  CategoryDistributionChart,
+  type CategoryDistributionItem,
+} from "@/components/dashboard/category-distribution-chart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
@@ -53,18 +54,8 @@ interface AdminOverviewData {
   };
   monthlySales: Array<{ month: string; orders: number; revenue: number }>;
   monthlyRegistrations: Array<{ month: string; users: number }>;
-  categoryDistribution: Array<{ category: string; count: number }>;
+  categoryDistribution: CategoryDistributionItem[];
 }
-
-const PIE_COLORS = [
-  "#0f3d2e",
-  "#d4af37",
-  "#1f6a50",
-  "#8f6f18",
-  "#4f8a74",
-  "#c6a34f",
-  "#7ca395",
-];
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<AdminOverviewData | null>(null);
@@ -231,66 +222,8 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* Category Distribution */}
-      <Card className="p-6">
-        <h2 className="font-serif text-xl font-bold text-ink-900">
-          Product Category Distribution
-        </h2>
-        <p className="text-xs text-ink-500">
-          Active non-archived products grouped by category in MongoDB.
-        </p>
-
-        {!data?.categoryDistribution?.length ? (
-          <p className="mt-6 rounded-2xl border border-dashed border-sage-200 bg-cream-50 px-5 py-12 text-center text-sm text-ink-500">
-            No products submitted yet. Category distribution will appear once
-            creators publish listings.
-          </p>
-        ) : (
-          <div className="mt-5 grid grid-cols-1 items-center gap-6 lg:grid-cols-2">
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={data.categoryDistribution}
-                    dataKey="count"
-                    nameKey="category"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={105}
-                    label
-                  >
-                    {data.categoryDistribution.map((entry, idx) => (
-                      <Cell
-                        key={entry.category}
-                        fill={PIE_COLORS[idx % PIE_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="space-y-2.5">
-              {data.categoryDistribution.map((cat, idx) => (
-                <div
-                  key={cat.category}
-                  className="flex items-center justify-between rounded-xl border border-cream-200 bg-cream-50 px-4 py-2.5 text-sm"
-                >
-                  <span className="flex items-center gap-2.5 font-medium text-ink-800">
-                    <span
-                      className="h-3 w-3 rounded-full"
-                      style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                    />
-                    {cat.category}
-                  </span>
-                  <span className="font-bold text-emerald-900">{cat.count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </Card>
+      {/* Category Distribution (Animated % Donut & Radial View) */}
+      <CategoryDistributionChart items={data?.categoryDistribution || []} />
     </div>
   );
 }
