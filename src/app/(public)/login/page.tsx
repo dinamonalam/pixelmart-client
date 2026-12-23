@@ -41,6 +41,7 @@ function LoginFormContent() {
   const { user, isLoading, refreshUser } = useAuth();
 
   const redirectTo = searchParams.get("redirect");
+  const oauthError = searchParams.get("error");
   const safeRedirect =
     redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
       ? redirectTo
@@ -52,6 +53,14 @@ function LoginFormContent() {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (oauthError) {
+      setFormError(
+        "Google sign-in could not be completed. Please try again or use email login."
+      );
+    }
+  }, [oauthError]);
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -103,19 +112,32 @@ function LoginFormContent() {
   };
 
   const handleGoogleLogin = async () => {
+    setFormError(null);
     setGoogleLoading(true);
     try {
       const callbackOrigin =
         typeof window !== "undefined" ? window.location.origin : "";
       const target = safeRedirect || "/dashboard/buyer";
-      await signIn.social({
+      const result = await signIn.social({
         provider: "google",
         callbackURL: `${callbackOrigin}${target}`,
+        errorCallbackURL: `${callbackOrigin}/login?error=google`,
       });
+      if (result?.error) {
+        const msg =
+          result.error.code === "PROVIDER_NOT_FOUND"
+            ? "Google sign-in is not enabled on the server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Render/server .env."
+            : result.error.message ||
+              "Google sign-in failed. Please try email login.";
+        setFormError(msg);
+        toast.error(msg);
+        setGoogleLoading(false);
+      }
     } catch {
-      toast.error(
-        "Google sign-in is unavailable. Please configure Google OAuth credentials or use email login."
-      );
+      const msg =
+        "Google sign-in is unavailable. Please configure Google OAuth credentials or use email login.";
+      setFormError(msg);
+      toast.error(msg);
       setGoogleLoading(false);
     }
   };

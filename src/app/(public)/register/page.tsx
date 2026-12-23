@@ -150,18 +150,31 @@ function RegisterFormContent() {
   };
 
   const handleGoogleRegister = async () => {
+    setFormError(null);
     setGoogleLoading(true);
     try {
       const callbackOrigin =
         typeof window !== "undefined" ? window.location.origin : "";
-      await signIn.social({
+      const result = await signIn.social({
         provider: "google",
         callbackURL: `${callbackOrigin}${safeRedirect || "/dashboard/buyer"}`,
+        errorCallbackURL: `${callbackOrigin}/login?error=google`,
       });
+      if (result?.error) {
+        const msg =
+          result.error.code === "PROVIDER_NOT_FOUND"
+            ? "Google sign-up is not enabled on the server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Render/server .env."
+            : result.error.message ||
+              "Google sign-up failed. Please use email registration.";
+        setFormError(msg);
+        toast.error(msg);
+        setGoogleLoading(false);
+      }
     } catch {
-      toast.error(
-        "Google sign-up is unavailable. Please configure Google OAuth credentials or use email registration."
-      );
+      const msg =
+        "Google sign-up is unavailable. Please configure Google OAuth credentials or use email registration.";
+      setFormError(msg);
+      toast.error(msg);
       setGoogleLoading(false);
     }
   };
