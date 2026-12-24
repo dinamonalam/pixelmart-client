@@ -6,7 +6,7 @@
 
 - **Live Site (Vercel):** https://pixelmart-client-flax.vercel.app
 - **Backend API (Render):** https://pixelmart-server-2.onrender.com
-- **API Health Check:** https://pixelmart-server-2.onrender.com/api/health
+
 
 ## Key Features
 
@@ -37,37 +37,3 @@
 - `tailwindcss` & `@tailwindcss/postcss` (`^4.0.9`)
 - `@types/node`, `@types/react`, `@types/react-dom`
 
-## Environment Variables
-
-Copy `.env.example` to `.env.local` and fill in your values:
-
-**Local Development:**
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_IMGBB_API_KEY=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
-```
-
-**Production (Vercel — add as Type: `Config`, no trailing slash):**
-
-```env
-NEXT_PUBLIC_API_URL=https://pixelmart-server-2.onrender.com
-NEXT_PUBLIC_SITE_URL=https://pixelmart-client-flax.vercel.app
-NEXT_PUBLIC_IMGBB_API_KEY=your_imgbb_api_key
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-```
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Useful scripts:
-- `npm run dev` — Start development server on `http://localhost:3000`
-- `npm run typecheck` — Run TypeScript type checking
-- `npm run build` — Build for production
-- `npm run start` — Start production build
