@@ -42,6 +42,7 @@ function LoginFormContent() {
 
   const redirectTo = searchParams.get("redirect");
   const oauthError = searchParams.get("error");
+  const oauthErrorDesc = searchParams.get("error_description");
   const safeRedirect =
     redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
       ? redirectTo
@@ -55,12 +56,27 @@ function LoginFormContent() {
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (oauthError) {
+    if (!oauthError) return;
+    const normalized = oauthError.toLowerCase();
+    if (normalized.includes("account") && normalized.includes("link")) {
       setFormError(
-        "Google sign-in could not be completed. Please try again or use email login."
+        "This email is already registered with password login. Sign in with your email and password, or retry after the latest server update."
+      );
+    } else if (normalized.includes("access_denied")) {
+      setFormError(
+        "Google sign-in was cancelled or blocked. Please try again."
+      );
+    } else if (normalized.includes("state")) {
+      setFormError(
+        "Google login session expired or third-party cookies are blocked. Please allow cookies and try again."
+      );
+    } else {
+      setFormError(
+        oauthErrorDesc ||
+          `Google sign-in could not be completed (${oauthError}). Please try again or use email login.`
       );
     }
-  }, [oauthError]);
+  }, [oauthError, oauthErrorDesc]);
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -121,7 +137,7 @@ function LoginFormContent() {
       const result = await signIn.social({
         provider: "google",
         callbackURL: `${callbackOrigin}${target}`,
-        errorCallbackURL: `${callbackOrigin}/login?error=google`,
+        errorCallbackURL: `${callbackOrigin}/login`,
       });
       if (result?.error) {
         const msg =

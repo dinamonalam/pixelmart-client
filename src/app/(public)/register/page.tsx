@@ -158,7 +158,7 @@ function RegisterFormContent() {
       const result = await signIn.social({
         provider: "google",
         callbackURL: `${callbackOrigin}${safeRedirect || "/dashboard/buyer"}`,
-        errorCallbackURL: `${callbackOrigin}/login?error=google`,
+        errorCallbackURL: `${callbackOrigin}/login`,
       });
       if (result?.error) {
         const msg =
