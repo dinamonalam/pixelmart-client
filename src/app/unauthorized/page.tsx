@@ -1,13 +1,19 @@
+"use client";
+
 import Link from "next/link";
-import { Home, LogIn, ShieldAlert } from "lucide-react";
-import { Navbar } from "@/components/layout/navbar";
+import { Home, LayoutDashboard, LogIn, ShieldAlert } from "lucide-react";
+import { PublicNavbar } from "@/components/layout/public-navbar";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
+import { getDashboardPathByRole } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 
 export default function UnauthorizedPage() {
+  const { user } = useAuth();
+
   return (
     <div className="flex min-h-screen flex-col bg-cream-50">
-      <Navbar />
+      <PublicNavbar />
       <main className="flex flex-1 items-center justify-center px-4 py-20">
         <div className="w-full max-w-lg rounded-3xl border border-cream-200 bg-white p-8 text-center shadow-[var(--shadow-card)] sm:p-12">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold-100 text-emerald-900 ring-1 ring-gold-300">
@@ -25,12 +31,21 @@ export default function UnauthorizedPage() {
             an authorized account.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/">
-              <Button variant="primary" size="lg">
-                <Home className="h-4 w-4" />
-                Return Home
-              </Button>
-            </Link>
+            {user ? (
+              <Link href={getDashboardPathByRole(user.role)}>
+                <Button variant="primary" size="lg">
+                  <LayoutDashboard className="h-4 w-4" />
+                  My Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/">
+                <Button variant="primary" size="lg">
+                  <Home className="h-4 w-4" />
+                  Return Home
+                </Button>
+              </Link>
+            )}
             <Link href="/login">
               <Button variant="outline" size="lg">
                 <LogIn className="h-4 w-4" />

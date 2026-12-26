@@ -17,7 +17,7 @@ import { ImageUpload } from "@/components/shared/image-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn, signUp } from "@/lib/auth-client";
-import { getDashboardPathByRole } from "@/lib/utils";
+import { resolvePostLoginPath } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 
 function GoogleIcon() {
@@ -65,7 +65,7 @@ function RegisterFormContent() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      router.replace(safeRedirect || getDashboardPathByRole(user.role));
+      router.replace(resolvePostLoginPath(safeRedirect, user.role));
     }
   }, [user, isLoading, safeRedirect, router]);
 
@@ -137,9 +137,7 @@ function RegisterFormContent() {
 
       const freshUser = await refreshUser();
       toast.success("Account created successfully! Welcome to PixelMart.");
-      router.replace(
-        safeRedirect || getDashboardPathByRole(freshUser?.role ?? "buyer")
-      );
+      router.replace(resolvePostLoginPath(safeRedirect, freshUser?.role ?? "buyer"));
     } catch {
       const msg = "Could not complete registration. Please try again.";
       setFormError(msg);
@@ -155,9 +153,12 @@ function RegisterFormContent() {
     try {
       const callbackOrigin =
         typeof window !== "undefined" ? window.location.origin : "";
+      const target = safeRedirect
+        ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
+        : "/login";
       const result = await signIn.social({
         provider: "google",
-        callbackURL: `${callbackOrigin}${safeRedirect || "/dashboard/buyer"}`,
+        callbackURL: `${callbackOrigin}${target}`,
         errorCallbackURL: `${callbackOrigin}/login`,
       });
       if (result?.error) {

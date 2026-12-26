@@ -9,7 +9,7 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/lib/auth-client";
-import { getDashboardPathByRole } from "@/lib/utils";
+import { resolvePostLoginPath } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 
 function GoogleIcon() {
@@ -80,7 +80,7 @@ function LoginFormContent() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      router.replace(safeRedirect || getDashboardPathByRole(user.role));
+      router.replace(resolvePostLoginPath(safeRedirect, user.role));
     }
   }, [user, isLoading, safeRedirect, router]);
 
@@ -117,7 +117,7 @@ function LoginFormContent() {
       }
 
       toast.success(`Welcome back, ${freshUser.name}!`);
-      router.replace(safeRedirect || getDashboardPathByRole(freshUser.role));
+      router.replace(resolvePostLoginPath(safeRedirect, freshUser.role));
     } catch {
       const message = "Unable to sign in right now. Please try again.";
       setFormError(message);
@@ -133,7 +133,9 @@ function LoginFormContent() {
     try {
       const callbackOrigin =
         typeof window !== "undefined" ? window.location.origin : "";
-      const target = safeRedirect || "/dashboard/buyer";
+      const target = safeRedirect
+        ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
+        : "/login";
       const result = await signIn.social({
         provider: "google",
         callbackURL: `${callbackOrigin}${target}`,

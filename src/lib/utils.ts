@@ -43,3 +43,33 @@ export function getRoleLabel(role?: UserRole | null): string {
       return "Buyer";
   }
 }
+
+/**
+ * Ensures post-login redirects never drop an Admin/Seller into a mismatched
+ * role dashboard (or Buyer-only checkout), which would otherwise bounce to /unauthorized.
+ */
+export function resolvePostLoginPath(
+  redirectPath: string | null,
+  role?: UserRole | null
+): string {
+  const defaultDashboard = getDashboardPathByRole(role);
+  if (!redirectPath || !redirectPath.startsWith("/") || redirectPath.startsWith("//")) {
+    return defaultDashboard;
+  }
+
+  const effectiveRole: UserRole = role ?? "buyer";
+
+  if (redirectPath.startsWith("/dashboard/")) {
+    const rolePrefix = `/dashboard/${effectiveRole}`;
+    if (redirectPath === rolePrefix || redirectPath.startsWith(`${rolePrefix}/`)) {
+      return redirectPath;
+    }
+    return defaultDashboard;
+  }
+
+  if (redirectPath.startsWith("/checkout") && effectiveRole !== "buyer") {
+    return defaultDashboard;
+  }
+
+  return redirectPath;
+}
