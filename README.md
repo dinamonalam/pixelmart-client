@@ -1,39 +1,50 @@
-# PixelMart — Client (Frontend)
+# PixelMart — Client
 
-**PixelMart** is a multi-vendor digital product marketplace where independent creators publish and sell website templates, UI kits, source code, graphics, illustrations, e-books, presentation templates, and creative assets.
+PixelMart is a multi-vendor marketplace where creators sell digital products (templates, UI kits, source code, graphics, e-books) and customers discover, buy, and securely download them.
 
-## Live URL
+## Live URLs
 
-- **Live Site (Vercel):** https://pixelmart-client-flax.vercel.app
-- **Backend API (Render):** https://pixelmart-server-2.onrender.com
+- **Live Site:** https://pixelmart-client-flax.vercel.app
+- **Backend API:** https://pixelmart-server-2.onrender.com
+- **Server Repo:** https://github.com/dinamonalam/pixelmart-server
 
+> The backend is on Render's free tier, so the first request may take 30–60 seconds.
 
 ## Key Features
 
-- **Role-Based Workspaces:** Dedicated dashboards for **Buyer**, **Seller**, and **Admin** with strict server-backed authorization.
-- **Public Storefront:** Hero with live marketplace search, Featured & Trending products, Featured Creators, Customer Reviews, Recently Added, How It Works, Become a Seller CTA, FAQ, and smooth Framer Motion transitions.
-- **Server-Side Search, Filters, Sorting & Pagination:** URL-synced catalog filtering by category, price range, minimum rating, file type, and sorting (`newest`, `best_selling`, `price_asc`, `price_desc`).
-- **Authentication:** Better Auth (email/password + optional Google OAuth) with persistent HTTP-only cookie sessions and protected route guards.
-- **Cart, Checkout & Stripe:** Order summary with discounts/coupons, server-verified Stripe Checkout, and dedicated success/failed/cancelled pages.
-- **Dynamic Analytics Dashboards:** Buyer purchase/download history, Seller sales/earnings (90% net / 10% platform commission) with Recharts visualizations, and Admin management panels for users, sellers, products, orders, payments, and reviews.
-- **AI Product Finder:** Natural-language recommendation engine powered by the Express backend and Gemini API.
-- **imgbb Image Uploads:** Direct profile/product image upload or URL input with live preview.
+- Buyer, Seller, and Admin dashboards with role-based access
+- Server-side search, filters, sorting, and pagination synced with the URL
+- Better Auth (email/password + Google) with persistent sessions
+- Cart, checkout, and Stripe payments verified by the server
+- Become a Seller application with admin approval
+- Verified-purchase reviews
+- Dashboard charts with real aggregated data (90% seller / 10% platform commission)
+- AI product finder powered by Gemini through the Express backend
+- Fully responsive, with Framer Motion animations
 
-## Tech Stack & npm Packages
+## npm Packages
 
-### Dependencies
-- `next` (`^15.2.0`) — React framework with App Router
-- `react` & `react-dom` (`^19.0.0`)
-- `better-auth` (`^1.2.5`) — Authentication client
-- `framer-motion` (`^12.4.7`) — Viewport & micro-interaction animations
-- `recharts` (`^3.11.3`) — Dynamic dashboard charts & graphs
-- `lucide-react` (`^0.475.0`) — Icons
-- `sonner` (`^2.0.1`) — Toast notifications
-- `zod` (`^3.24.2`) — Schema validation
-- `class-variance-authority`, `clsx`, `tailwind-merge` — Styling utilities
+`next`, `react`, `react-dom`, `better-auth`, `framer-motion`, `recharts`, `lucide-react`, `sonner`, `zod`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tailwindcss`, `@tailwindcss/postcss`, `postcss`, `typescript`, `@types/node`, `@types/react`, `@types/react-dom`
 
-### Dev Dependencies
-- `typescript` (`^5.7.3`)
-- `tailwindcss` & `@tailwindcss/postcss` (`^4.0.9`)
-- `@types/node`, `@types/react`, `@types/react-dom`
+## Getting Started
 
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+## Environment Variables
+
+```env
+NEXT_PUBLIC_API_URL=
+NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_IMGBB_API_KEY=
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+```
+
+> Backend secrets (`MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `GEMINI_API_KEY`) are configured only in the Express server repository.
+
+## Authentication
+
+The client uses Better Auth for cookie-based sessions. The Express server verifies the session and role on every protected request; see the [server README](https://github.com/dinamonalam/pixelmart-server#readme) and [`AUTH_VERIFICATION.md`](https://github.com/dinamonalam/pixelmart-server/blob/main/docs/AUTH_VERIFICATION.md) for details.
